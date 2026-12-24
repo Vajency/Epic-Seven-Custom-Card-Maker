@@ -124,7 +124,8 @@ class MainActivity : Activity() {
             button("reset", EDGE) { store.lifeLayers = 0; store.lifeCards = 0; build() })
 
         add(linkBox("discord server", "discord.gg/EpUtBnFBbg", 0xFF1B2250.toInt(), 0xFF5865F2.toInt(), 0xFFB4BCFF.toInt()), 10)
-        add(linkBox("youtube channel", "youtube.com/@vajenc", 0xFF3A1420.toInt(), 0xFFFF4D5E.toInt(), 0xFFFFB3BC.toInt()))
+        add(linkBox("youtube channel", "youtube.com/@vajenc", 0xFF3A1420.toInt(), 0xFFFF4D5E.toInt(), 0xFFFFB3BC.toInt()), 10)
+        add(linkBox("website", "vajency.github.io", 0xFF12323A.toInt(), 0xFF2FB8A8.toInt(), 0xFF9FF3E8.toInt()))
         add(label("important: join the discord to stay up to date.", 12f, GOLD, true).apply { gravity = Gravity.CENTER })
         add(button("copy debug info", EDGE) { copyDebugInfo() })
 
