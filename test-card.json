@@ -1,0 +1,5 @@
+{"version":1,"application":"epic-seven-profile-card-studio","sourceName":"test","layers":[
+{"type":"square","x":0.5,"y":0.5,"width":1.0,"height":1.0,"rotation":0,"color":"#000000","opacity":1},
+{"type":"circle","x":0.25,"y":0.2,"width":0.3,"height":0.2,"rotation":0,"color":"#fff355","opacity":1},
+{"type":"square","x":0.6,"y":0.55,"width":0.6,"height":0.12,"rotation":30,"color":"#e43032","opacity":0.5},
+{"type":"heart","x":0.75,"y":0.85,"width":0.2,"height":0.14,"rotation":345,"color":"#ff65bb","opacity":1}]}
