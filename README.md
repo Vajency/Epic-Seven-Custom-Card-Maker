@@ -2,11 +2,6 @@
 
 Draws a profile card.json in Epic Seven on Android. Text layers are skipped for now.
 
-## Build
-1. Make a new GitHub repo and upload everything in this folder, **including the hidden `.github` folder**.
-2. Actions tab > "Build ItuCards.apk" > wait > download `ItuCards-apk` > install `ItuCards.apk`.
-   (Each build is signed with a new debug key: uninstall the old one before installing a new one.)
-
 ## Use
 1. Turn on accessibility (Android 13+: allow restricted settings first).
 2. Import a card (`test-card.json` is a 4-layer one).
