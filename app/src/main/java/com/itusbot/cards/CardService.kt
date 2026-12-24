@@ -4,7 +4,6 @@ import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
 import android.annotation.SuppressLint
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -20,7 +19,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
-import android.widget.CheckBox
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -89,57 +87,53 @@ class CardService : AccessibilityService() {
         remove(panel)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = box(BG, 3, ACCENT)
-            setPadding(dp(10), dp(8), dp(10), dp(10))
+            background = box(PANEL_BG, 24, EDGE)
+            setPadding(dp(14), dp(10), dp(14), dp(14))
         }
-        val header = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        val header = LinearLayout(this).apply { setGravity(Gravity.CENTER_VERTICAL) }
         cat = ImageView(this).apply { setImageDrawable(pixel(R.drawable.cat_a)) }
-        header.addView(cat, LinearLayout.LayoutParams(dp(32), dp(32)))
-        header.addView(label("  itu's card bot", 14f, TEXT, true))
+        header.addView(cat, LinearLayout.LayoutParams(dp(38), dp(38)))
+        header.addView(label("   itu's card bot", 15f, TEXT, true))
         root.addView(header)
 
         val opts = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = box(PANEL)
-            setPadding(dp(8), dp(6), dp(8), dp(6))
+            background = box(PANEL, 14, EDGE)
+            setPadding(dp(10), dp(6), dp(10), dp(8))
             visibility = View.GONE
         }
-        fun check(t: String, on: Boolean, change: (Boolean) -> Unit) = CheckBox(this).apply {
-            text = t; textSize = 12f; setTextColor(TEXT)
-            buttonTintList = ColorStateList.valueOf(ACCENT)
-            isChecked = on
-            setOnCheckedChangeListener { _, v -> change(v) }
-        }
-        opts.addView(check("slow phone mode", store.slow) { store.slow = it })
-        opts.addView(check("arrows grow both sides", store.bothSides) { store.bothSides = it })
-        opts.addView(button("CALIBRATE", EDGE) { calibrate() })
+        opts.addView(toggle("slow phone mode", store.slow) { store.slow = it })
+        opts.addView(toggle("arrows grow both sides", store.bothSides) { store.bothSides = it })
+        opts.addView(button("calibrate", EDGE) { calibrate() })
         opts.addView(button("start over at layer 1", EDGE) { store.next = 0; showPanel() },
-            LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
+            LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
 
         val tabs = LinearLayout(this)
-        fun tab(t: String, onTap: () -> Unit) = tabs.addView(
-            button(t, PANEL, onTap), LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(4) })
-        tab("opts") { opts.visibility = if (opts.visibility == View.GONE) View.VISIBLE else View.GONE }
+        fun tab(t: String, last: Boolean = false, onTap: () -> Unit) {
+            val b = button(t, EDGE, onTap).apply { setPadding(dp(2), dp(9), dp(2), dp(9)) }
+            tabs.addView(b, LinearLayout.LayoutParams(0, -2, 1f).apply { if (!last) marginEnd = dp(6) })
+        }
+        tab("opts \u25be") { opts.visibility = if (opts.visibility == View.GONE) View.VISIBLE else View.GONE }
         tab("hide") { showBubble(false) }
-        tab("quit") { quit() }
-        root.addView(tabs, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+        tab("quit", true) { quit() }
+        root.addView(tabs, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
 
         val card = store.card()
         status = label(
-            if (card == null) "import a card.json in the app first"
-            else "${card.name}: next layer ${(store.next + 1).coerceAtMost(card.layers.size)} of ${card.layers.size}" +
-                if (card.skippedTexts > 0) "\n(${card.skippedTexts} text layers are skipped for now)" else "",
+            if (card == null) "import a card in the app first."
+            else "open a blank card on the shapes tab, then press start.\n${card.name}: layer ${(store.next + 1).coerceAtMost(card.layers.size)} of ${card.layers.size}" +
+                if (card.skippedTexts > 0) " (${card.skippedTexts} texts skipped)" else "",
             12f, MUTED,
-        ).apply { setPadding(0, dp(6), 0, dp(2)) }
+        ).apply { setPadding(0, dp(8), 0, dp(4)) }
         root.addView(status)
         root.addView(opts, LinearLayout.LayoutParams(-1, -2))
 
         val row = LinearLayout(this)
-        row.addView(button("TEST 1", EDGE) { run(1) }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(6) })
-        row.addView(button("START", ACCENT) { run(130) }, LinearLayout.LayoutParams(0, -2, 1f))
+        row.addView(button("start", ACCENT) { run(130) }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(8) })
+        row.addView(button("test 1", EDGE) { run(1) }, LinearLayout.LayoutParams(0, -2, 1f))
         root.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
 
-        panelParams = params(dp(230), WindowManager.LayoutParams.WRAP_CONTENT).apply { x = dp(8); y = dp(8) }
+        panelParams = params(dp(260), WindowManager.LayoutParams.WRAP_CONTENT).apply { x = dp(8); y = dp(8) }
         var sx = 0f; var sy = 0f; var px = 0; var py = 0
         header.setOnTouchListener { _, e ->
             if (e.action == MotionEvent.ACTION_DOWN) { sx = e.rawX; sy = e.rawY; px = panelParams.x; py = panelParams.y }
@@ -160,7 +154,7 @@ class CardService : AccessibilityService() {
         val size = (s.y * 0.10).toInt()
         val b = ImageView(this).apply {
             setImageDrawable(pixel(if (running) R.drawable.cat_b else R.drawable.cat_a))
-            background = box(BG, 3, if (running) STOP_RED else ACCENT)
+            background = box(PANEL_BG, 14, if (running) STOP_RED else ACCENT)
             setPadding(dp(3), dp(3), dp(3), dp(3))
             setOnClickListener { if (working) stopFlag.set(true) else showPanel() }
         }
@@ -194,10 +188,12 @@ class CardService : AccessibilityService() {
                         pause(if (slow) 450L else 220L, stop)
                     }
                     store.next += 1
+                    store.lifeLayers += 1
+                    if (store.next == card.layers.size) store.lifeCards += 1
                 }
                 message = "done: ${store.next} of ${card.layers.size} layers"
             } catch (e: Stop) {
-                message = "${e.message} at layer ${store.next + 1}. undo the unfinished layer before START."
+                message = "${e.message} at layer ${store.next + 1}. undo the unfinished layer before start."
                 color = BAD
             } catch (e: Exception) {
                 message = "error: ${e.message}"; color = BAD
@@ -290,9 +286,9 @@ class CardService : AccessibilityService() {
         frame.addView(marks)
         val bar = LinearLayout(this)
         fun done() { remove(frame); calibration = null; showPanel() }
-        bar.addView(button("SAVE", ACCENT) { store.saveLayout(s.x, s.y, points); done() })
-        bar.addView(button("RESET", EDGE) { store.resetLayout(s.x, s.y); done() })
-        bar.addView(button("CANCEL", EDGE) { done() })
+        bar.addView(button("save", ACCENT) { store.saveLayout(s.x, s.y, points); done() })
+        bar.addView(button("reset", EDGE) { store.resetLayout(s.x, s.y); done() })
+        bar.addView(button("cancel", EDGE) { done() })
         frame.addView(bar, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.CENTER_HORIZONTAL))
         calibration = frame
         wm.addView(frame, params(s.x, s.y))
