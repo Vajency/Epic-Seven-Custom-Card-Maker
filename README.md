@@ -1,3 +1,5 @@
+**get it from the website, its easier:** https://vajency.github.io/card-maker/ (one click download, no github account needed, always the newest version)
+
 # itu's card bot (shapes only, v0.1)
 
 Draws a profile card.json in Epic Seven on Android. Text layers are skipped for now.
